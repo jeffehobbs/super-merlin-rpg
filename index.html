@@ -2,16 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0a1a">
 <title>Super Merlin RPG — Valley of Whiskers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23120a2e'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23ffe14d'/%3E%3Ccircle cx='10' cy='7' r='4' fill='%23120a2e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="frame">
   <canvas id="game" width="256" height="224" aria-label="Super Merlin RPG game canvas"></canvas>
+  <div id="pad" aria-hidden="true">
+    <div id="dpad">
+      <span class="arm up"></span><span class="arm down"></span><span class="arm left"></span><span class="arm right"></span><span class="hub"></span>
+    </div>
+    <div id="buttons">
+      <button class="btn b" data-key="cancel">B</button>
+      <button class="btn a" data-key="confirm">A</button>
+    </div>
+    <button id="mute" class="pill" data-key="mute">♪</button>
+  </div>
   <div id="hint">ARROWS/WASD move &nbsp;·&nbsp; ENTER/SPACE confirm &nbsp;·&nbsp; M mute</div>
 </div>
 <script src="src/audio.js"></script>
@@ -20,6 +33,7 @@
 <script src="src/overworld.js"></script>
 <script src="src/battle.js"></script>
 <script src="src/game.js"></script>
+<script src="src/touch.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>

@@ -581,9 +581,9 @@ window.Battle = (function () {
   function drawMoon(ctx) {
     ctx.save();
     ctx.fillStyle = '#ffe9a8';
-    ctx.beginPath(); ctx.arc(206, 26, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(28, 26, 14, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#2a2140'; // shadow to make crescent
-    ctx.beginPath(); ctx.arc(213, 21, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(35, 21, 12, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -656,9 +656,10 @@ window.Battle = (function () {
     // HP bar & name (only when alive)
     if (enemy.alive) {
       const bw = Math.max(42, base * 0.7);
+      const labelX = Math.max(46, Math.min(pos.x, CANVAS_W - 46));
       const bx = pos.x - bw / 2;
       const by = pos.y - base - 9;
-      text(ctx, enemy.name, pos.x, by - 8, 5, '#e8e0ff', 'center');
+      text(ctx, enemy.name, labelX, by - 8, 5, '#e8e0ff', 'center');
       ctx.fillStyle = '#1a1428'; ctx.fillRect(bx - 1, by - 1, bw + 2, 7);
       ctx.fillStyle = '#3a2438'; ctx.fillRect(bx, by, bw, 5);
       const ratio = enemy.hp / enemy.maxHP;

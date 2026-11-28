@@ -84,6 +84,7 @@ window.Game = (function () {
   }
 
   /* ---------------- input -------------------- */
+  const PRESS = () => (document.body.classList.contains('touch') ? 'PRESS A' : 'PRESS ENTER');
   window.addEventListener('keydown', (e) => {
     const k = e.key;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(k)) e.preventDefault();
@@ -122,6 +123,17 @@ window.Game = (function () {
     const mapped = m[e.code || e.key];
     if (mapped) state.keys[mapped] = false;
   });
+
+  // on-screen buttons (touch controls) feed the same key state as the keyboard
+  function setVirtualKey(name, down) {
+    if (down) {
+      window.AudioSys.init();
+      window.AudioSys.resume();
+      if (!state.keys[name]) state.justPressed[name] = true;
+      if (name === 'mute') state.muted = window.AudioSys.toggleMute();
+    }
+    state.keys[name] = down;
+  }
 
   canvas.addEventListener('pointerdown', () => {
     window.AudioSys.init();
@@ -287,7 +299,14 @@ window.Game = (function () {
     }
   }
 
+  function ensureOverworld() {
+    if (!window.Overworld.state.started || !window.Overworld.state.player) {
+      window.Overworld.init();
+    }
+  }
+
   function updateOverworld(inp, dt) {
+    ensureOverworld();
     const event = window.Overworld.update(dt, inp);
     if (event === 'encounter') {
       const enemies = randomWildEnemies();
@@ -386,7 +405,7 @@ window.Game = (function () {
     ctx.drawImage(catlord, 210, 152 + Math.round(Math.sin(t * 2.1 + 1) * 2), 40, 40);
     // press enter
     if (Math.floor(t * 1.6) % 2 === 0) {
-      textSmall(ctx, 'PRESS ENTER', CANVAS_W / 2, 118, 7, '#fbf7ff', 'center');
+      textSmall(ctx, PRESS(), CANVAS_W / 2, 118, 7, '#fbf7ff', 'center');
     }
     textSmall(ctx, 'HIGHSCORES: ' + state.best.coins + ' coins · ' + state.best.battles + ' battles', CANVAS_W / 2, 204, 5, '#9d8cc7', 'center');
   }
@@ -496,7 +515,7 @@ window.Game = (function () {
     textSmall(ctx, 'Merlin & Co. drive off home!', CANVAS_W / 2, 160, 5, '#e8d8ff', 'center');
     textSmall(ctx, 'coins: ' + state.coins + '   battles won: ' + state.battlesWon, CANVAS_W / 2, 184, 5, '#9d8cc7', 'center');
     if (Math.floor(state.time * 1.8) % 2 === 0) {
-      textSmall(ctx, 'PRESS ENTER', CANVAS_W / 2, 202, 6, '#fbf7ff', 'center');
+      textSmall(ctx, PRESS(), CANVAS_W / 2, 202, 6, '#fbf7ff', 'center');
     }
   }
 
@@ -509,7 +528,7 @@ window.Game = (function () {
     textSmall(ctx, 'The Valley of Whiskers is under paw...', CANVAS_W / 2, 128, 5, '#d8c8c8', 'center');
     textSmall(ctx, 'coins: ' + state.coins + '   battles won: ' + state.battlesWon, CANVAS_W / 2, 144, 5, '#9d8cc7', 'center');
     if (Math.floor(state.time * 1.8) % 2 === 0) {
-      textSmall(ctx, 'PRESS ENTER TO TRY AGAIN', CANVAS_W / 2, 180, 5, '#fbf7ff', 'center');
+      textSmall(ctx, PRESS() + ' TO TRY AGAIN', CANVAS_W / 2, 180, 5, '#fbf7ff', 'center');
     }
   }
 
@@ -520,6 +539,7 @@ window.Game = (function () {
       case 'title': drawTitle(ctx); break;
       case 'dialog': drawDialog(ctx); break;
       case 'overworld':
+        ensureOverworld();
         window.Overworld.render(ctx);
         // HUD
         drawHud(ctx);
@@ -563,5 +583,5 @@ window.Game = (function () {
     requestAnimationFrame((ts) => { state.lastTime = ts; loop(ts); });
   }
 
-  return { start, state, update, render, CANVAS_W, CANVAS_H };
+  return { start, state, update, render, setVirtualKey, CANVAS_W, CANVAS_H };
 })();

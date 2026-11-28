@@ -201,7 +201,17 @@ window.AudioSys = (() => {
   }
 
   function resume() {
-    if (ctx && ctx.state === 'suspended') ctx.resume();
+    // iOS: play through the silent switch, and unlock with a silent buffer inside the gesture
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (ctx && ctx.state !== 'running') {
+      ctx.resume();
+      try {
+        const src = ctx.createBufferSource();
+        src.buffer = ctx.createBuffer(1, 1, 22050);
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
   }
 
   return {

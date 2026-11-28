@@ -172,7 +172,7 @@ window.Overworld = (function () {
     ctx.beginPath();
     ctx.ellipse(Math.round(s.player.x - cam.x), Math.round(s.player.y - cam.y - 1), 7, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    const sprite = s.time % 2.4 > 2.2 ? window.Sprites.drawDogClosedEyes() : window.Sprites.drawDog();
+    const sprite = window.Sprites.dogSprite('#3a3148', '#241d30', '#8fd3ff', '#f3e3c3', s.time % 2.4 > 2.2);
     ctx.drawImage(sprite, px, py, SPRITE_SIZE, SPRITE_SIZE);
   }
 

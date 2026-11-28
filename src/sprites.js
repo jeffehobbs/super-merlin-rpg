@@ -53,249 +53,325 @@ window.Sprites = (() => {
     }
   }
 
+  /* ---------- Shared cute bits ---------- */
+  const BLUSH = '#ff9db5';
+  const BLUSH_SOFT = 'rgba(255, 110, 150, 0.55)';
+  const PUPIL = '#14101f';
+  function blush(g, x, y) {
+    rect(g, x - 2, y, 4, 2, BLUSH_SOFT);
+    rect(g, x - 1, y, 1, 1, 'rgba(255,255,255,0.35)');
+  }
+  // big sparkly eye: dark pupil, colored lower half, two highlights
+  function cuteEye(g, x, y, iris) {
+    ellipse(g, x, y, 3, 4, PUPIL);
+    rect(g, x - 2, y + 1, 5, 2, iris);
+    rect(g, x - 1, y + 3, 3, 1, iris);
+    rect(g, x - 2, y - 3, 2, 2, '#ffffff');
+    rect(g, x + 1, y + 1, 1, 1, '#ffffff');
+  }
+  // happy closed eye: ^
+  function happyEye(g, x, y) {
+    rect(g, x - 3, y + 1, 1, 1, OUTLINE);
+    rect(g, x - 2, y, 1, 1, OUTLINE);
+    rect(g, x - 1, y - 1, 3, 1, OUTLINE);
+    rect(g, x + 2, y, 1, 1, OUTLINE);
+    rect(g, x + 3, y + 1, 1, 1, OUTLINE);
+  }
+  // little "w" mouth centered on x
+  function wMouth(g, x, y) {
+    rect(g, x - 2, y, 1, 1, OUTLINE);
+    rect(g, x - 1, y + 1, 1, 1, OUTLINE);
+    rect(g, x, y, 1, 1, OUTLINE);
+    rect(g, x + 1, y + 1, 1, 1, OUTLINE);
+    rect(g, x + 2, y, 1, 1, OUTLINE);
+  }
+
   /* ---------- Dog family (good guys) ---------- */
   function drawDog(opts) {
-    const { body = '#3a3148', ear = '#241d30', cream = '#f3e3c3', iris = '#8fd3ff', outline = OUTLINE, boss = false } = opts || {};
+    const { body = '#3a3148', ear = '#241d30', cream = '#f3e3c3', iris = '#8fd3ff', blink = false, collar = '#e8505b' } = opts || {};
     const [c, g] = makeCanvas(40, 40);
-    const big = boss ? 1.25 : 1;
-    // ears (big floppy ears, drooping down the sides)
-    ellipse(g, 8, 15, 5, 11, outline);
-    ellipse(g, 8, 15, 4, 10, ear);
-    ellipse(g, 32, 15, 5, 11, outline);
-    ellipse(g, 32, 15, 4, 10, ear);
-    rect(g, 6, 13, 1, 9, ear); rect(g, 33, 13, 1, 9, ear); // outer ear flaps
-    // head
-    ellipse(g, 20, 14, 11, 10, outline);
-    ellipse(g, 20, 14, 10, 9, body);
-    // forehead lighter patch
-    ellipse(g, 20, 9, 5, 3, body === '#3a3148' ? '#433a56' : cream);
-    // big eyes
-    circle(g, 14, 13, 4, '#ffffff');
-    circle(g, 26, 13, 4, '#ffffff');
-    circle(g, 14, 13, 3, iris);
-    circle(g, 26, 13, 3, iris);
-    circle(g, 14, 13, 1, OUTLINE);
-    circle(g, 26, 13, 1, OUTLINE);
-    rect(g, 12, 11, 2, 1, '#ffffff'); rect(g, 24, 11, 2, 1, '#ffffff'); // highlight
-    // muzzle
-    ellipse(g, 20, 21, 7, 5, cream);
-    ellipse(g, 20, 21, 7, 5, 'rgba(0,0,0,0)'); // keep
-    rect(g, 16, 22, 9, 3, cream); // muzzle lower
-    // nose
-    circle(g, 20, 18, 2, outline);
-    circle(g, 20, 18, 1, '#ff8fa8');
-    // mouth + tongue
-    line(g, 20, 20, 20, 23, outline, 1);
-    rect(g, 19, 23, 3, 2, '#ff8fa8');
-    // body
-    ellipse(g, 20, 30, 9, 6, outline);
-    ellipse(g, 20, 30, 8, 5, body);
-    // cream chest patch
-    ellipse(g, 20, 29, 5, 4, cream);
-    // little legs
-    rect(g, 12, 33, 4, 5, outline);
-    rect(g, 12, 33, 3, 4, body);
-    rect(g, 24, 33, 4, 5, outline);
-    rect(g, 24, 33, 3, 4, body);
-    rect(g, 11, 37, 4, 2, outline); rect(g, 11, 37, 3, 1, cream);
-    rect(g, 24, 37, 4, 2, outline); rect(g, 24, 37, 3, 1, cream);
-    // floppy tail to the right
-    ellipse(g, 31, 28, 3, 6, outline);
-    ellipse(g, 31, 28, 2, 5, ear);
+    // wagging tail (behind body)
+    ellipse(g, 30, 28, 3, 4, OUTLINE);
+    ellipse(g, 30, 28, 2, 3, ear);
+    rect(g, 30, 25, 1, 1, cream);
+    // round little body
+    ellipse(g, 20, 31, 8, 6, OUTLINE);
+    ellipse(g, 20, 31, 7, 5, body);
+    ellipse(g, 20, 32, 4, 3, cream);
+    // stubby paws with toe beans
+    ellipse(g, 15, 36, 3, 2, OUTLINE); ellipse(g, 15, 36, 2, 1, cream);
+    ellipse(g, 25, 36, 3, 2, OUTLINE); ellipse(g, 25, 36, 2, 1, cream);
+    rect(g, 15, 36, 1, 1, '#ffb3c8'); rect(g, 25, 36, 1, 1, '#ffb3c8');
+    // big chibi head
+    ellipse(g, 20, 15, 13, 11, OUTLINE);
+    ellipse(g, 20, 15, 12, 10, body);
+    // soft forehead blaze
+    ellipse(g, 20, 8, 3, 2, body === '#3a3148' ? '#4a4060' : cream);
+    // collar + gold tag
+    rect(g, 14, 25, 13, 2, OUTLINE);
+    rect(g, 15, 25, 11, 1, collar);
+    rect(g, 19, 26, 3, 2, '#ffd54d');
+    rect(g, 19, 26, 1, 1, '#fff2b0');
+    // floppy ears drape over the sides of the head
+    ellipse(g, 7, 15, 4, 8, OUTLINE);
+    ellipse(g, 7, 15, 3, 7, ear);
+    ellipse(g, 33, 15, 4, 8, OUTLINE);
+    ellipse(g, 33, 15, 3, 7, ear);
+    // eyes
+    if (blink) { happyEye(g, 15, 16); happyEye(g, 25, 16); }
+    else { cuteEye(g, 15, 16, iris); cuteEye(g, 25, 16, iris); }
+    blush(g, 12, 21); blush(g, 28, 21);
+    // muzzle, button nose, smile + tongue
+    ellipse(g, 20, 22, 4, 3, cream);
+    rect(g, 19, 19, 3, 2, OUTLINE);
+    rect(g, 19, 19, 1, 1, '#6a5f80');
+    wMouth(g, 20, 22);
+    rect(g, 20, 24, 1, 1, '#ff8fa8');
     return c;
   }
 
   function drawDogClosedEyes() {
-    const [c, g] = makeCanvas(40, 40);
-    drawDog({ body: '#3a3148', ear: '#241d30' });
-    // redraw closed-eye version by cloning canvas then overpaint
-    g.drawImage(drawDog(), 0, 0);
-    // cover eyes with body color, then draw slit lines
-    g.fillStyle = '#3a3148';
-    g.fillRect(10, 10, 8, 6); g.fillRect(22, 10, 8, 6);
-    g.fillStyle = OUTLINE;
-    // closed eye slits
-    g.fillRect(12, 13, 4, 1); g.fillRect(24, 13, 4, 1);
-    return c;
+    return drawDog({ blink: true });
   }
 
-  /* ---------- Cats & other animals (bad guys) ---------- */
+  /* ---------- Cats & other animals (mischievous but cute) ---------- */
   function drawCat(opts) {
-    const { body = '#8a8a92', ear = '#63636d', outline = OUTLINE, belly = '#f5efe0', boss = false } = opts || {};
+    const { body = '#8a8a92', ear = '#63636d', outline = OUTLINE, belly = '#f5efe0', eye = '#ffe14d' } = opts || {};
     const [c, g] = makeCanvas(40, 40);
-    // ears (pointy)
-    triUp(g, 7, 2, 8, 10, outline);
-    triUp(g, 25, 2, 8, 10, outline);
-    triUp(g, 9, 5, 5, 7, body);
-    triUp(g, 26, 5, 5, 7, body);
-    // head
-    ellipse(g, 20, 16, 11, 9, outline);
-    ellipse(g, 20, 16, 10, 8, body);
-    // eyes: slanted slitted (mean feline)
-    circle(g, 14, 14, 3, '#ffe14d');
-    circle(g, 26, 14, 3, '#ffe14d');
-    circle(g, 14, 14, 1, OUTLINE);
-    circle(g, 26, 14, 1, OUTLINE);
-    // muzzle
-    ellipse(g, 20, 21, 6, 4, belly);
-    circle(g, 20, 19, 1, '#ff8fa8');
-    line(g, 20, 20, 20, 22, outline, 1);
-    line(g, 17, 21, 13, 20, outline, 1); line(g, 23, 21, 27, 20, outline, 1); // whisker-ish
+    // curly tail
+    line(g, 26, 33, 32, 30, outline, 4);
+    line(g, 32, 30, 33, 22, outline, 4);
+    line(g, 26, 33, 32, 30, body, 2);
+    line(g, 32, 30, 33, 22, body, 2);
+    rect(g, 32, 20, 3, 3, outline); rect(g, 33, 21, 1, 2, ear);
     // body
-    ellipse(g, 20, 31, 9, 6, outline);
-    ellipse(g, 20, 31, 8, 5, body);
-    ellipse(g, 20, 30, 5, 4, belly);
-    // tail (curled, animated bob)
-    line(g, 28, 30, 35, 26, outline, 3);
-    line(g, 28, 30, 35, 26, body, 2);
-    // legs
-    rect(g, 13, 35, 3, 4, outline); rect(g, 13, 35, 2, 3, body);
-    rect(g, 24, 35, 3, 4, outline); rect(g, 24, 35, 2, 3, body);
+    ellipse(g, 20, 31, 8, 6, outline);
+    ellipse(g, 20, 31, 7, 5, body);
+    ellipse(g, 20, 32, 4, 3, belly);
+    // paws
+    ellipse(g, 15, 36, 3, 2, outline); ellipse(g, 15, 36, 2, 1, belly);
+    ellipse(g, 25, 36, 3, 2, outline); ellipse(g, 25, 36, 2, 1, belly);
+    // ears with pink insides
+    triUp(g, 6, 2, 10, 11, outline);
+    triUp(g, 24, 2, 10, 11, outline);
+    triUp(g, 8, 5, 6, 8, body);
+    triUp(g, 26, 5, 6, 8, body);
+    triUp(g, 9, 8, 4, 4, '#ffb3c8');
+    triUp(g, 27, 8, 4, 4, '#ffb3c8');
+    // head
+    ellipse(g, 20, 16, 12, 10, outline);
+    ellipse(g, 20, 16, 11, 9, body);
+    // big round eyes with a little slit pupil
+    circle(g, 15, 16, 4, outline);
+    circle(g, 25, 16, 4, outline);
+    circle(g, 15, 16, 3, eye);
+    circle(g, 25, 16, 3, eye);
+    rect(g, 15, 14, 1, 5, PUPIL); rect(g, 25, 14, 1, 5, PUPIL);
+    rect(g, 13, 14, 1, 1, '#ffffff'); rect(g, 23, 14, 1, 1, '#ffffff');
+    rect(g, 14, 13, 1, 1, '#ffffff'); rect(g, 24, 13, 1, 1, '#ffffff');
+    blush(g, 11, 21); blush(g, 29, 21);
+    // nose + ω mouth
+    rect(g, 19, 20, 3, 1, '#ff8fa8'); rect(g, 20, 21, 1, 1, '#ff8fa8');
+    wMouth(g, 20, 22);
+    // whiskers
+    rect(g, 4, 19, 4, 1, outline); rect(g, 4, 22, 4, 1, outline);
+    rect(g, 32, 19, 4, 1, outline); rect(g, 32, 22, 4, 1, outline);
     return c;
   }
 
   function drawFrog() {
     const [c, g] = makeCanvas(40, 40);
-    // big eyes on stalks
-    circle(g, 13, 6, 4, OUTLINE); circle(g, 13, 6, 3, '#7ddc4d'); circle(g, 13, 6, 2, '#ffffff'); circle(g, 13, 6, 1, OUTLINE);
-    circle(g, 27, 6, 4, OUTLINE); circle(g, 27, 6, 3, '#7ddc4d'); circle(g, 27, 6, 2, '#ffffff'); circle(g, 27, 6, 1, OUTLINE);
-    // head/body
-    ellipse(g, 20, 22, 13, 10, OUTLINE);
-    ellipse(g, 20, 22, 12, 9, '#6bcb46');
-    ellipse(g, 20, 26, 8, 5, '#c8f0a0');
-    // mouth
-    line(g, 11, 21, 29, 21, OUTLINE, 1);
-    line(g, 13, 20, 15, 22, '#ffffff', 1);
-    // legs
-    ellipse(g, 8, 31, 4, 4, OUTLINE); ellipse(g, 8, 31, 3, 3, '#4d9b32');
-    ellipse(g, 32, 31, 4, 4, OUTLINE); ellipse(g, 32, 31, 3, 3, '#4d9b32');
+    const GREEN = '#6bcb46', DARK = '#4d9b32';
+    // feet
+    ellipse(g, 9, 34, 4, 2, OUTLINE); ellipse(g, 9, 34, 3, 1, DARK);
+    ellipse(g, 31, 34, 4, 2, OUTLINE); ellipse(g, 31, 34, 3, 1, DARK);
+    // eye bumps
+    circle(g, 13, 12, 6, OUTLINE); circle(g, 13, 12, 5, GREEN);
+    circle(g, 27, 12, 6, OUTLINE); circle(g, 27, 12, 5, GREEN);
+    // round body
+    ellipse(g, 20, 24, 13, 10, OUTLINE);
+    ellipse(g, 20, 24, 12, 9, GREEN);
+    rect(g, 9, 13, 23, 4, GREEN); // join bumps to body
+    ellipse(g, 20, 29, 8, 4, '#c8f0a0');
+    // shiny dark eyes
+    circle(g, 13, 12, 3, PUPIL); circle(g, 27, 12, 3, PUPIL);
+    rect(g, 11, 10, 2, 2, '#ffffff'); rect(g, 25, 10, 2, 2, '#ffffff');
+    rect(g, 14, 13, 1, 1, '#ffffff'); rect(g, 28, 13, 1, 1, '#ffffff');
+    blush(g, 10, 21); blush(g, 30, 21);
+    // big content smile
+    rect(g, 15, 20, 1, 1, OUTLINE);
+    rect(g, 16, 21, 9, 1, OUTLINE);
+    rect(g, 25, 20, 1, 1, OUTLINE);
+    // little spots
+    rect(g, 24, 17, 2, 1, DARK); rect(g, 13, 26, 2, 1, DARK); rect(g, 28, 25, 1, 1, DARK);
     return c;
   }
 
   function drawRat() {
     const [c, g] = makeCanvas(40, 40);
-    // big round ears
-    circle(g, 11, 8, 4, OUTLINE); circle(g, 11, 8, 3, '#b0a4c8'); circle(g, 11, 8, 1, '#ff8fa8');
-    circle(g, 29, 8, 4, OUTLINE); circle(g, 29, 8, 3, '#b0a4c8'); circle(g, 29, 8, 1, '#ff8fa8');
+    const FUR = '#a89ec2';
+    // curly pink tail
+    line(g, 28, 32, 35, 31, OUTLINE, 2);
+    line(g, 35, 31, 36, 26, OUTLINE, 2);
+    rect(g, 36, 25, 1, 1, '#ffb3c8');
     // body
-    ellipse(g, 20, 24, 12, 8, OUTLINE);
-    ellipse(g, 20, 24, 11, 7, '#a89ec2');
-    ellipse(g, 20, 27, 7, 4, '#e2dcef');
-    // long snout
-    line(g, 20, 22, 20, 16, '#a89ec2', 4);
-    circle(g, 20, 15, 2, '#ff8fa8');
+    ellipse(g, 20, 31, 8, 6, OUTLINE);
+    ellipse(g, 20, 31, 7, 5, FUR);
+    ellipse(g, 20, 32, 4, 3, '#e2dcef');
+    ellipse(g, 15, 36, 3, 2, OUTLINE); ellipse(g, 15, 36, 2, 1, '#ffb3c8');
+    ellipse(g, 25, 36, 3, 2, OUTLINE); ellipse(g, 25, 36, 2, 1, '#ffb3c8');
+    // huge round ears
+    circle(g, 9, 9, 7, OUTLINE); circle(g, 9, 9, 6, '#b0a4c8'); circle(g, 9, 10, 4, '#ffb3c8');
+    circle(g, 31, 9, 7, OUTLINE); circle(g, 31, 9, 6, '#b0a4c8'); circle(g, 31, 10, 4, '#ffb3c8');
+    // head
+    ellipse(g, 20, 18, 11, 9, OUTLINE);
+    ellipse(g, 20, 18, 10, 8, FUR);
+    ellipse(g, 20, 23, 5, 3, '#e2dcef');
     // eyes
-    circle(g, 13, 19, 2, OUTLINE); circle(g, 27, 19, 2, OUTLINE);
-    // nose
-    circle(g, 20, 14, 1, '#1b1526');
-    circle(g, 20, 14, 1, '#ff8fa8');
-    // tail
-    line(g, 31, 29, 38, 32, OUTLINE, 2);
-    line(g, 31, 29, 38, 32, '#d8b4e0', 1);
-    // feet
-    rect(g, 13, 31, 5, 3, OUTLINE); rect(g, 22, 31, 5, 3, OUTLINE);
+    circle(g, 15, 18, 3, PUPIL); circle(g, 25, 18, 3, PUPIL);
+    rect(g, 13, 16, 2, 2, '#ffffff'); rect(g, 23, 16, 2, 2, '#ffffff');
+    rect(g, 16, 19, 1, 1, '#ffffff'); rect(g, 26, 19, 1, 1, '#ffffff');
+    blush(g, 12, 22); blush(g, 28, 22);
+    // nose + buck teeth
+    circle(g, 20, 21, 1, '#ff8fa8');
+    rect(g, 19, 23, 3, 2, '#ffffff');
+    rect(g, 20, 23, 1, 2, '#c9c0dc');
+    // whiskers
+    rect(g, 5, 21, 5, 1, OUTLINE); rect(g, 30, 21, 5, 1, OUTLINE);
     return c;
   }
 
   function drawOwl() {
     const [c, g] = makeCanvas(40, 40);
+    const FEATHER = '#8a6a4a', FACE = '#e2c497';
     // ear tufts
-    triUp(g, 9, 2, 6, 8, OUTLINE); triUp(g, 9, 4, 4, 6, '#8a6a4a');
-    triUp(g, 25, 2, 6, 8, OUTLINE); triUp(g, 25, 4, 4, 6, '#8a6a4a');
-    // body
-    ellipse(g, 20, 20, 12, 13, OUTLINE);
-    ellipse(g, 20, 20, 11, 12, '#8a6a4a');
-    // wings
-    ellipse(g, 8, 22, 4, 9, OUTLINE); ellipse(g, 8, 22, 3, 8, '#6a5038');
-    ellipse(g, 32, 22, 4, 9, OUTLINE); ellipse(g, 32, 22, 3, 8, '#6a5038');
-    // big eyes
-    circle(g, 14, 14, 5, '#ffffff'); circle(g, 26, 14, 5, '#ffffff');
-    circle(g, 14, 14, 3, '#ffffff'); circle(g, 26, 14, 3, '#ffffff');
-    circle(g, 14, 14, 2, '#ffc93c'); circle(g, 26, 14, 2, '#ffc93c');
-    circle(g, 14, 14, 1, OUTLINE); circle(g, 26, 14, 1, OUTLINE);
-    // belly feathers
-    ellipse(g, 20, 27, 6, 5, '#d8b888');
-    for (let i = 0; i < 3; i++) rect(g, 15 + i * 3, 24 + (i % 2) * 2, 2, 2, '#a87f58');
-    // beak
-    triUp(g, 18, 18, 4, 4, '#ffb23c');
-    rect(g, 19, 20, 2, 2, '#ffb23c');
+    triUp(g, 7, 3, 8, 9, OUTLINE); triUp(g, 8, 5, 6, 7, FEATHER);
+    triUp(g, 25, 3, 8, 9, OUTLINE); triUp(g, 26, 5, 6, 7, FEATHER);
+    // round fluffy body
+    ellipse(g, 20, 22, 13, 13, OUTLINE);
+    ellipse(g, 20, 22, 12, 12, FEATHER);
+    ellipse(g, 20, 29, 7, 5, FACE);
+    rect(g, 16, 27, 2, 1, '#a87f58'); rect(g, 22, 27, 2, 1, '#a87f58'); rect(g, 19, 30, 2, 1, '#a87f58');
+    // little wings
+    ellipse(g, 8, 25, 3, 6, OUTLINE); ellipse(g, 8, 25, 2, 5, '#6a5038');
+    ellipse(g, 32, 25, 3, 6, OUTLINE); ellipse(g, 32, 25, 2, 5, '#6a5038');
+    // heart-shaped face discs
+    circle(g, 15, 17, 6, FACE); circle(g, 25, 17, 6, FACE);
+    // big golden eyes
+    circle(g, 15, 17, 4, '#ffc93c'); circle(g, 25, 17, 4, '#ffc93c');
+    circle(g, 15, 17, 3, PUPIL); circle(g, 25, 17, 3, PUPIL);
+    rect(g, 13, 15, 2, 2, '#ffffff'); rect(g, 23, 15, 2, 2, '#ffffff');
+    rect(g, 16, 18, 1, 1, '#ffffff'); rect(g, 26, 18, 1, 1, '#ffffff');
+    blush(g, 12, 23); blush(g, 28, 23);
+    // tiny beak
+    rect(g, 19, 21, 3, 2, '#ffb23c'); rect(g, 20, 23, 1, 1, '#ffb23c');
     // feet
-    rect(g, 13, 33, 4, 2, '#ffb23c'); rect(g, 23, 33, 4, 2, '#ffb23c');
+    rect(g, 15, 34, 4, 2, '#ffb23c'); rect(g, 22, 34, 4, 2, '#ffb23c');
     return c;
   }
 
   function drawBoar() {
     const [c, g] = makeCanvas(40, 40);
+    const HIDE = '#7a5a44';
     // ears
-    triUp(g, 11, 4, 8, 8, OUTLINE); triUp(g, 11, 6, 6, 6, '#7a5a44');
-    triUp(g, 21, 4, 8, 8, OUTLINE); triUp(g, 21, 6, 6, 6, '#7a5a44');
-    // body
-    ellipse(g, 20, 22, 14, 11, OUTLINE);
-    ellipse(g, 20, 22, 13, 10, '#7a5a44');
-    // belly
-    ellipse(g, 20, 27, 9, 5, '#c9a68a');
-    // snout
-    ellipse(g, 20, 18, 6, 5, OUTLINE);
-    ellipse(g, 20, 18, 5, 4, '#9a7460');
-    rect(g, 17, 17, 2, 2, '#1b1526'); rect(g, 21, 17, 2, 2, '#1b1526');
-    // tusks
-    triDown(g, 14, 22, 4, 6, '#ffffff');
-    triDown(g, 22, 22, 4, 6, '#ffffff');
-    // eyes (angry)
-    circle(g, 13, 12, 2, '#ffe14d'); circle(g, 27, 12, 2, '#ffe14d');
-    circle(g, 13, 12, 1, OUTLINE); circle(g, 27, 12, 1, OUTLINE);
-    // legs
-    rect(g, 11, 33, 4, 4, OUTLINE); rect(g, 25, 33, 4, 4, OUTLINE);
+    triUp(g, 7, 5, 9, 9, OUTLINE); triUp(g, 8, 7, 7, 7, HIDE); triUp(g, 10, 10, 3, 3, '#e0a898');
+    triUp(g, 24, 5, 9, 9, OUTLINE); triUp(g, 25, 7, 7, 7, HIDE); triUp(g, 27, 10, 3, 3, '#e0a898');
+    // stubby legs
+    rect(g, 11, 32, 6, 5, OUTLINE); rect(g, 12, 32, 4, 4, HIDE);
+    rect(g, 23, 32, 6, 5, OUTLINE); rect(g, 24, 32, 4, 4, HIDE);
+    // round body
+    ellipse(g, 20, 23, 14, 11, OUTLINE);
+    ellipse(g, 20, 23, 13, 10, HIDE);
+    ellipse(g, 20, 30, 8, 3, '#c9a68a');
+    // tufty mohawk
+    rect(g, 17, 11, 2, 3, '#4e3826'); rect(g, 20, 10, 2, 4, '#4e3826'); rect(g, 23, 11, 2, 3, '#4e3826');
+    // eyes
+    circle(g, 12, 18, 3, PUPIL); circle(g, 28, 18, 3, PUPIL);
+    rect(g, 10, 16, 2, 2, '#ffffff'); rect(g, 26, 16, 2, 2, '#ffffff');
+    rect(g, 13, 19, 1, 1, '#ffffff'); rect(g, 29, 19, 1, 1, '#ffffff');
+    blush(g, 10, 23); blush(g, 30, 23);
+    // pink snout
+    ellipse(g, 20, 22, 6, 4, OUTLINE);
+    ellipse(g, 20, 22, 5, 3, '#e0a898');
+    rect(g, 18, 21, 1, 2, OUTLINE); rect(g, 22, 21, 1, 2, OUTLINE);
+    // tiny tusks + smile
+    rect(g, 14, 26, 1, 2, '#ffffff'); rect(g, 26, 26, 1, 2, '#ffffff');
+    rect(g, 18, 27, 1, 1, OUTLINE); rect(g, 19, 28, 3, 1, OUTLINE); rect(g, 22, 27, 1, 1, OUTLINE);
     return c;
   }
 
   function drawCatLord() {
     const [c, g] = makeCanvas(48, 48);
-    // crown
-    triUp(g, 15, 1, 18, 7, OUTLINE);
-    triUp(g, 17, 2, 6, 5, '#ffd54d'); triUp(g, 22, 2, 6, 6, '#ffd54d'); triUp(g, 27, 2, 6, 5, '#ffd54d');
-    rect(g, 17, 7, 14, 2, '#ffd54d');
-    // ears
-    triUp(g, 8, 9, 10, 11, OUTLINE); triUp(g, 8, 11, 8, 9, '#3a2b4d');
-    triUp(g, 30, 9, 10, 11, OUTLINE); triUp(g, 30, 11, 8, 9, '#3a2b4d');
-    // head
-    ellipse(g, 24, 24, 13, 10, OUTLINE);
-    ellipse(g, 24, 24, 12, 9, '#4a3a5e');
-    ellipse(g, 24, 20, 6, 3, '#5a4a6e');
-    // eyes: dramatic red slits
-    circle(g, 18, 22, 3, '#ff4d4d'); circle(g, 30, 22, 3, '#ff4d4d');
-    circle(g, 18, 22, 1, '#1b1526'); circle(g, 30, 22, 1, '#1b1526');
-    // muzzle
-    ellipse(g, 24, 29, 5, 3, '#6a5a7e');
-    circle(g, 24, 27, 1, '#ff8fa8');
-    // body
-    ellipse(g, 24, 40, 12, 6, OUTLINE);
-    ellipse(g, 24, 40, 11, 5, '#4a3a5e');
+    const FUR = '#4a3a5e';
     // tail
-    line(g, 33, 38, 41, 29, OUTLINE, 3);
-    line(g, 33, 38, 41, 29, '#4a3a5e', 2);
-    // claws
-    rect(g, 15, 44, 4, 3, OUTLINE); rect(g, 29, 44, 4, 3, OUTLINE);
+    line(g, 36, 40, 43, 31, OUTLINE, 3);
+    line(g, 36, 40, 43, 31, FUR, 1);
+    // chubby body
+    ellipse(g, 24, 39, 10, 7, OUTLINE);
+    ellipse(g, 24, 39, 9, 6, FUR);
+    ellipse(g, 24, 41, 5, 3, '#6a5a7e');
+    // royal sash
+    line(g, 16, 35, 31, 44, '#a02c4a', 2);
+    ellipse(g, 19, 45, 3, 2, OUTLINE); ellipse(g, 19, 45, 2, 1, '#6a5a7e');
+    ellipse(g, 29, 45, 3, 2, OUTLINE); ellipse(g, 29, 45, 2, 1, '#6a5a7e');
+    // ears
+    triUp(g, 7, 6, 13, 13, OUTLINE); triUp(g, 9, 9, 9, 10, FUR); triUp(g, 11, 12, 5, 6, '#ff9db5');
+    triUp(g, 28, 6, 13, 13, OUTLINE); triUp(g, 30, 9, 9, 10, FUR); triUp(g, 32, 12, 5, 6, '#ff9db5');
+    // big round head
+    ellipse(g, 24, 22, 15, 12, OUTLINE);
+    ellipse(g, 24, 22, 14, 11, FUR);
+    // smug half-lidded eyes
+    for (const ex of [18, 30]) {
+      circle(g, ex, 22, 4, OUTLINE);
+      circle(g, ex, 22, 3, '#ff5d7a');
+      rect(g, ex, 21, 1, 4, PUPIL);
+      rect(g, ex - 4, 17, 9, 4, FUR);
+      rect(g, ex - 3, 20, 7, 1, OUTLINE);
+      rect(g, ex - 2, 22, 1, 1, '#ffffff');
+    }
+    blush(g, 13, 28); blush(g, 35, 28);
+    // ermine collar
+    ellipse(g, 24, 34, 10, 2, OUTLINE);
+    rect(g, 15, 33, 19, 2, '#f5efe0');
+    rect(g, 18, 33, 1, 1, PUPIL); rect(g, 24, 34, 1, 1, PUPIL); rect(g, 30, 33, 1, 1, PUPIL);
+    // nose, ω mouth, tiny fang
+    rect(g, 23, 26, 3, 1, '#ff8fa8'); rect(g, 24, 27, 1, 1, '#ff8fa8');
+    wMouth(g, 24, 28);
+    rect(g, 25, 30, 1, 1, '#ffffff');
+    // whiskers
+    rect(g, 6, 25, 5, 1, OUTLINE); rect(g, 6, 28, 5, 1, OUTLINE);
+    rect(g, 37, 25, 5, 1, OUTLINE); rect(g, 37, 28, 5, 1, OUTLINE);
+    // crown
+    triUp(g, 15, 1, 7, 9, OUTLINE); triUp(g, 20, 0, 8, 10, OUTLINE); triUp(g, 26, 1, 7, 9, OUTLINE);
+    rect(g, 15, 8, 18, 5, OUTLINE);
+    triUp(g, 16, 3, 5, 6, '#ffd54d'); triUp(g, 21, 2, 6, 7, '#ffd54d'); triUp(g, 27, 3, 5, 6, '#ffd54d');
+    rect(g, 16, 9, 16, 3, '#ffd54d');
+    rect(g, 23, 9, 2, 2, '#ff4d6d'); rect(g, 18, 10, 1, 1, '#5cb3ff'); rect(g, 29, 10, 1, 1, '#5cb3ff');
     return c;
   }
 
-  /* ---------- Portraits (16x16) ---------- */
+  /* ---------- Portraits ---------- */
   function drawDogPortrait(opts, size = 24) {
     const { body = '#3a3148', ear = '#241d30', iris = '#8fd3ff', cream = '#f3e3c3' } = opts || {};
-    const [c, g] = makeCanvas(size, size);
-    const k = size / 40;
-    // simplified: ears + head
-    ellipse(g, 6, 9 * k, 4, 7 * k, ear);
-    ellipse(g, size - 6, 9 * k, 4, 7 * k, ear);
-    ellipse(g, size / 2, 9 * k, 8 * k, 8 * k, OUTLINE);
-    ellipse(g, size / 2, 9 * k, 7 * k, 7 * k, body);
-    circle(g, size / 2 - 3.4 * k, 8 * k, 2 * k, '#ffffff');
-    circle(g, size / 2 + 3.4 * k, 8 * k, 2 * k, '#ffffff');
-    circle(g, size / 2 - 3.4 * k, 8 * k, 1.4 * k, iris);
-    circle(g, size / 2 + 3.4 * k, 8 * k, 1.4 * k, iris);
-    ellipse(g, size / 2, 12.5 * k, 3.4 * k, 2.4 * k, cream);
-    circle(g, size / 2, 11.5 * k, 1, '#ff8fa8');
-    return c;
+    const [c, g] = makeCanvas(20, 20);
+    ellipse(g, 10, 10, 9, 8, OUTLINE);
+    ellipse(g, 10, 10, 8, 7, body);
+    ellipse(g, 3, 10, 3, 6, OUTLINE); ellipse(g, 3, 10, 2, 5, ear);
+    ellipse(g, 17, 10, 3, 6, OUTLINE); ellipse(g, 17, 10, 2, 5, ear);
+    for (const ex of [7, 13]) {
+      circle(g, ex, 10, 2, PUPIL);
+      rect(g, ex - 1, 11, 3, 1, iris);
+      rect(g, ex - 1, 9, 1, 1, '#ffffff');
+    }
+    rect(g, 4, 13, 2, 1, BLUSH); rect(g, 14, 13, 2, 1, BLUSH);
+    ellipse(g, 10, 14, 3, 2, cream);
+    rect(g, 9, 13, 2, 1, OUTLINE);
+    rect(g, 9, 15, 1, 1, OUTLINE); rect(g, 11, 15, 1, 1, OUTLINE);
+    if (size === 20) return c;
+    const [out, og] = makeCanvas(size, size);
+    og.imageSmoothingEnabled = false;
+    og.drawImage(c, 0, 0, size, size);
+    return out;
   }
 
   function drawCatPortrait(opts, size = 24) {
@@ -414,9 +490,9 @@ window.Sprites = (() => {
     if (!cache.has(key)) cache.set(key, fn());
     return cache.get(key);
   }
-  function dogSprite(body, ear, iris, cream) {
-    return cached('dog|' + body + '|' + ear + '|' + iris + '|' + cream,
-      () => drawDog({ body, ear, iris, cream }));
+  function dogSprite(body, ear, iris, cream, blink = false) {
+    return cached('dog|' + body + '|' + ear + '|' + iris + '|' + cream + '|' + blink,
+      () => drawDog({ body, ear, iris, cream, blink }));
   }
 
   return {
