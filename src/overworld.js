@@ -51,16 +51,37 @@ window.Overworld = (function () {
     return window.GameData.isWalkable(tile);
   }
 
+  // square collision box around the feet; same size on both axes so brushing a
+  // wall sideways can't leave the player wedged for up/down moves
+  const R = 5;
+  function boxFree(x, y) {
+    return isWalkablePx(x - R, y - R) && isWalkablePx(x + R, y - R) &&
+           isWalkablePx(x - R, y + R) && isWalkablePx(x + R, y + R);
+  }
+  // when blocked, slide toward the center of the current tile if that lane is open
+  // (classic corner assist, so one-tile passages don't need pixel-perfect aim)
+  function nudge(axis, along, step) {
+    const p = state.player;
+    const cur = p[axis];
+    const center = Math.floor(cur / TILE) * TILE + TILE / 2;
+    if (Math.abs(center - cur) < 0.01) return;
+    const lane = axis === 'x' ? boxFree(center, p.y + along) : boxFree(p.x + along, center);
+    if (!lane) return;
+    const next = cur + Math.sign(center - cur) * Math.min(step, Math.abs(center - cur));
+    if (axis === 'x' ? boxFree(next, p.y) : boxFree(p.x, next)) p[axis] = next;
+  }
+
   function move(dx, dy) {
     const s = state;
-    const target = { x: s.player.x + dx, y: s.player.y + dy };
-    const r = 7; // collision radius
-    // try axis-separated movement for corner sliding
-    if (isWalkablePx(target.x, s.player.y) && isWalkablePx(target.x, s.player.y - r) && isWalkablePx(target.x, s.player.y + r)) {
-      s.player.x = target.x;
+    const p = s.player;
+    const step = Math.hypot(dx, dy);
+    if (dx !== 0) {
+      if (boxFree(p.x + dx, p.y)) p.x += dx;
+      else if (dy === 0) nudge('y', dx, step);
     }
-    if (isWalkablePx(s.player.x, target.y) && isWalkablePx(s.player.x - r, target.y) && isWalkablePx(s.player.x + r, target.y)) {
-      s.player.y = target.y;
+    if (dy !== 0) {
+      if (boxFree(p.x, p.y + dy)) p.y += dy;
+      else if (dx === 0 || !boxFree(p.x + dx, p.y)) nudge('x', dy, step);
     }
     // encounter check on grass tiles
     if (dx !== 0 || dy !== 0) {

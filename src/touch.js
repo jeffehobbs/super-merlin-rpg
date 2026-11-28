@@ -37,10 +37,10 @@
     const dead = r.width * 0.12;
     const next = new Set();
     if (Math.hypot(dx, dy) < dead) return next;
-    // 8-way: allow a diagonal only when the off-axis is strong enough
+    // 8-way, biased toward straight lines: a diagonal needs a clearly off-axis thumb
     const ax = Math.abs(dx), ay = Math.abs(dy);
-    if (ax > ay * 0.45) next.add(dx < 0 ? 'left' : 'right');
-    if (ay > ax * 0.45) next.add(dy < 0 ? 'up' : 'down');
+    if (ax > ay * 0.6) next.add(dx < 0 ? 'left' : 'right');
+    if (ay > ax * 0.6) next.add(dy < 0 ? 'up' : 'down');
     return next;
   }
 
