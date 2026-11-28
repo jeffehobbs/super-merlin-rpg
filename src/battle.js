@@ -445,9 +445,9 @@ window.Battle = (function () {
     const actor = state.party[state.actorIdx];
     if (!actor || !actor.alive) { firstLivingActor(); return; }
 
-    if (input.up || input.down) {
+    if (input.upJust || input.downJust) {
       const old = state.menuIndex;
-      state.menuIndex = (state.menuIndex + (input.down ? 1 : -1) + MENU.length) % MENU.length;
+      state.menuIndex = (state.menuIndex + (input.downJust ? 1 : -1) + MENU.length) % MENU.length;
       if (state.menuIndex !== old) window.AudioSys.sfx.menu();
     }
     if (input.confirm || input.enter) {

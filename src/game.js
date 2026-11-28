@@ -167,6 +167,8 @@ window.Game = (function () {
       down: held.down === true,
       left: held.left === true,
       right: held.right === true,
+      upJust: just.up === true,
+      downJust: just.down === true,
       confirm: just.confirm === true || state.clickQueued,
       enter: just.confirm === true || state.clickQueued,
       cancel: just.cancel === true,
