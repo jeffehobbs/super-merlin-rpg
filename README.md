@@ -1,5 +1,7 @@
 # Super Merlin RPG — Valley of Whiskers
 
+**Play it:** https://jeffehobbs.github.io/super-merlin-rpg/
+
 A delightful, colorful SNES-style turn-based RPG about a small band of companions
 defending their valley against the cats and other animals who have taken it over.
 
@@ -10,6 +12,8 @@ with white spots).
 Bog Frog, Hooded Owl, Rabid Boar — and the boss, **The Blackfang Catlord**.
 
 ## Run it
+
+**Play it online:** https://jeffehobbs.github.io/super-merlin-rpg/
 
 The game is a self-contained static site — no build step, no dependencies.
 
