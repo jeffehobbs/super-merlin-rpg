@@ -96,13 +96,14 @@ window.GameData = (() => {
     for (let x = 0; x < MAP_W; x++) { tree(x, 0); tree(x, MAP_H - 1); }
     for (let y = 0; y < MAP_H; y++) { tree(0, y); tree(MAP_W - 1, y); }
 
-    // castle occupying the north-center: rows 1..4, cols 12..21
-    for (let y = 1; y <= 4; y++) for (let x = 12; x <= 21; x++) grid[y][x] = 'c';
-    grid[2][15] = 'x'; // main gate (boss warp) — centered-ish
-    grid[3][16] = 'x'; // second gate (south of roof) - make it unused
+    // castle occupying the north-center: rows 1..4, cols 11..21 (drawn as one
+    // picture by Sprites.drawCastle); the gate is 3 tiles wide on row 4
+    for (let y = 1; y <= 4; y++) for (let x = 11; x <= 21; x++) grid[y][x] = 'c';
+    for (let x = 15; x <= 17; x++) grid[4][x] = 'x';
 
-    // path: vertical then horizontal from bottom center to castle
-    for (let y = 1; y <= MAP_H - 2; y++) grid[y][16] = 'p';
+    // path: forecourt in front of the gate, then down the middle of the valley
+    for (let x = 14; x <= 18; x++) grid[5][x] = 'p';
+    for (let y = 5; y <= MAP_H - 2; y++) grid[y][16] = 'p';
     for (let x = 10; x <= 22; x++) grid[6][x] = 'p';
 
     // lake on the west, small pond east
@@ -127,7 +128,7 @@ window.GameData = (() => {
   }
 
   function isWalkable(char) {
-    return char === 'g' || char === 'p' || char === 'f' || char === '.';
+    return char === 'g' || char === 'p' || char === 'f' || char === '.' || char === 'x';
   }
 
   const DIALOG_INTRO = [

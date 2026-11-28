@@ -476,6 +476,114 @@ window.Sprites = (() => {
     g.fillStyle = '#ff7a6a'; g.fillRect(3, 1, 4, 1);
   });
 
+  /* ---------- Castle (one composite image over the castle footprint) ----------
+     176x80: x 0 = map column 11, y 0 = map row 0. Footprint rows 1-4 are solid
+     except the 3-tile gate (columns 15-17 of row 4 = x 64..112, y 64..80). */
+  const CASTLE = { col: 11, row: 0, w: 176, h: 80, gateX: 64, gateW: 48 };
+  function drawCastle() {
+    const [c, g] = makeCanvas(CASTLE.w, CASTLE.h);
+    const LIGHT = '#b9b3cc', STONE = '#968fab', MID = '#7d7694', DARK = '#615a7a', SHADOW = '#47415e';
+    const ROOF = '#d4483c', ROOF_HI = '#ff7a6a', ROOF_DK = '#962f28';
+    const GOLD = '#ffd54d', GLOW = '#ffe08a', DOOR = '#191428';
+
+    // stone block with mortar lines and a lit left edge / shaded right edge
+    function wall(x, y, w, h, base, lit, shade) {
+      rect(g, x - 1, y - 1, w + 2, h + 2, OUTLINE);
+      rect(g, x, y, w, h, base);
+      for (let yy = y + 5, row = 0; yy < y + h; yy += 6, row++) {
+        rect(g, x, yy, w, 1, shade);
+        for (let xx = x + (row % 2 ? 4 : 8); xx < x + w - 1; xx += 9) rect(g, xx, yy - 5, 1, 5, shade);
+      }
+      rect(g, x, y, 2, h, lit);
+      rect(g, x + w - 2, y, 2, h, shade);
+    }
+    // battlements along the top of a wall
+    function merlons(x, y, w, base) {
+      for (let xx = x; xx + 5 <= x + w; xx += 8) {
+        rect(g, xx - 1, y - 6, 7, 7, OUTLINE);
+        rect(g, xx, y - 5, 5, 5, base);
+        rect(g, xx, y - 5, 5, 1, LIGHT);
+      }
+    }
+    // pointed roof cone
+    function cone(cx, top, h, halfW) {
+      for (let i = 0; i < h; i++) {
+        const half = Math.round(halfW * (i + 1) / h);
+        rect(g, cx - half - 1, top + i, half * 2 + 3, 1, OUTLINE);
+        rect(g, cx - half, top + i, half * 2 + 1, 1, ROOF);
+        rect(g, cx - half, top + i, Math.max(1, Math.round(half * 0.6)), 1, ROOF_HI);
+        rect(g, cx + Math.round(half * 0.5), top + i, Math.max(1, half - Math.round(half * 0.5) + 1), 1, ROOF_DK);
+        if (i % 4 === 3) rect(g, cx - half, top + i, half * 2 + 1, 1, ROOF_DK);
+      }
+      rect(g, cx, top - 2, 1, 3, GOLD); // finial
+    }
+    function windowArch(x, y, w, h) {
+      rect(g, x - 1, y, w + 2, h + 1, OUTLINE);
+      rect(g, x, y + 1, w, h - 1, GLOW);
+      rect(g, x + 1, y - 1, w - 2, 1, OUTLINE);
+      rect(g, x, y + 1, w, 1, '#fff6c8');
+      rect(g, x + Math.floor(w / 2), y + 1, 1, h - 1, OUTLINE); // mullion
+    }
+    function flag(x, y, color) {
+      rect(g, x, y, 1, 8, OUTLINE);
+      rect(g, x + 1, y, 6, 4, color);
+      rect(g, x + 1, y + 4, 4, 1, color);
+      rect(g, x + 2, y + 1, 2, 1, GOLD);
+    }
+
+    // central keep (behind) with a tall middle tower
+    wall(36, 24, 104, 34, STONE, LIGHT, MID);
+    merlons(37, 24, 102, STONE);
+    windowArch(50, 34, 6, 9); windowArch(120, 34, 6, 9);
+    wall(74, 12, 28, 44, LIGHT, '#d2cde0', STONE);
+    cone(88, 1, 12, 16);
+    flag(88, 0, '#7b5cc4');
+    // round window on the middle tower
+    circle(g, 88, 25, 4, OUTLINE); circle(g, 88, 25, 3, GLOW);
+    rect(g, 88, 22, 1, 7, OUTLINE); rect(g, 85, 25, 7, 1, OUTLINE);
+    windowArch(85, 36, 6, 8);
+
+    // corner towers
+    for (const tx of [0, 146]) {
+      wall(tx + 1, 22, 28, 58, STONE, LIGHT, DARK);
+      merlons(tx + 2, 22, 27, STONE);
+      cone(tx + 15, 4, 14, 16);
+      windowArch(tx + 12, 34, 5, 9);
+      rect(g, tx + 14, 54, 2, 6, OUTLINE); // arrow slit
+    }
+    flag(15, 0, '#e8505b'); flag(161, 0, '#e8505b');
+
+    // front curtain wall
+    wall(30, 52, 116, 28, MID, STONE, DARK);
+    merlons(31, 52, 114, MID);
+
+    // banners either side of the gate
+    for (const bx of [44, 124]) {
+      rect(g, bx - 1, 55, 10, 17, OUTLINE);
+      rect(g, bx, 56, 8, 14, '#6a3fa0');
+      rect(g, bx, 56, 8, 1, GOLD);
+      rect(g, bx + 2, 60, 1, 1, GOLD); rect(g, bx + 5, 60, 1, 1, GOLD); // paw print
+      rect(g, bx + 3, 62, 2, 2, GOLD);
+      rect(g, bx + 3, 70, 2, 1, OUTLINE); // notched tail
+    }
+
+    // the great gate: stone arch, dark opening, raised portcullis
+    const gx = CASTLE.gateX, gw = CASTLE.gateW, cx = gx + gw / 2;
+    ellipse(g, cx, 66, gw / 2 + 2, 14, OUTLINE);
+    ellipse(g, cx, 66, gw / 2 + 1, 13, LIGHT);
+    rect(g, gx - 1, 66, gw + 2, 14, LIGHT);
+    ellipse(g, cx, 67, gw / 2 - 3, 11, DOOR);
+    rect(g, gx + 3, 67, gw - 6, 13, DOOR);
+    for (let xx = gx + 6; xx < gx + gw - 5; xx += 5) rect(g, xx, 57, 1, 10, '#4a4560');
+    rect(g, gx + 4, 63, gw - 8, 1, '#4a4560');
+    for (let xx = gx + 6; xx < gx + gw - 5; xx += 5) rect(g, xx, 66, 1, 2, '#6e6885'); // spikes
+    rect(g, cx - 2, 53, 5, 4, GOLD); rect(g, cx - 1, 54, 3, 2, ROOF); // keystone crest
+    // warm light spilling out of the doorway
+    rect(g, gx + 8, 74, gw - 16, 6, '#2c2240');
+    rect(g, gx + 14, 77, gw - 28, 3, '#3a2c52');
+    return c;
+  }
+
   /* ---------- Particle / sparkle ---------- */
   function sparkle(size = 12, color = '#ffffff') {
     const [c, g] = makeCanvas(size, size);
@@ -499,6 +607,7 @@ window.Sprites = (() => {
     OUTLINE,
     drawDog, drawDogClosedEyes, dogSprite, drawCat, drawFrog, drawRat, drawOwl, drawBoar, drawCatLord,
     drawDogPortrait, drawCatPortrait,
+    drawCastle, CASTLE,
     tiles, sparkle,
     cached,
   };

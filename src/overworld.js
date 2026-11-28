@@ -63,10 +63,15 @@ window.Overworld = (function () {
   function nudge(axis, along, step) {
     const p = state.player;
     const cur = p[axis];
-    const center = Math.floor(cur / TILE) * TILE + TILE / 2;
+    // nearest open lane: this tile's center, else a neighbor's within one tile
+    const here = Math.floor(cur / TILE) * TILE + TILE / 2;
+    const open = (c) => (axis === 'x' ? boxFree(c, p.y + along) : boxFree(p.x + along, c));
+    const lanes = [here, here - TILE, here + TILE]
+      .filter((c) => Math.abs(c - cur) < (c === here ? TILE : TILE - 1) && open(c))
+      .sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur));
+    if (!lanes.length) return;
+    const center = lanes[0];
     if (Math.abs(center - cur) < 0.01) return;
-    const lane = axis === 'x' ? boxFree(center, p.y + along) : boxFree(p.x + along, center);
-    if (!lane) return;
     const next = cur + Math.sign(center - cur) * Math.min(step, Math.abs(center - cur));
     if (axis === 'x' ? boxFree(next, p.y) : boxFree(p.x, next)) p[axis] = next;
   }
@@ -97,9 +102,14 @@ window.Overworld = (function () {
         }
       }
     }
-    // boss warp: gate
-    const tile = tileAt(s.player.x, s.player.y);
-    if (tile === 'x') return 'warp';
+    // gate: walking into the doorway triggers the castle event once, and the
+    // player is set back down on the forecourt so returning never re-triggers
+    if (dy < 0 && tileAt(p.x, p.y - R) === 'x') {
+      const row = Math.floor((p.y - R) / TILE);
+      p.y = (row + 1) * TILE + TILE / 2 + 2;
+      s.facing = 'down';
+      return 'warp';
+    }
     return null;
   }
 
@@ -157,8 +167,8 @@ window.Overworld = (function () {
         else if (ch === 't') img = tiles.tree;
         else if (ch === 'r') img = tiles.rock;
         else if (ch === 'm') img = tiles.mountain;
-        else if (ch === 'c') img = (y === 1 || y === 2) ? tiles.gateTop : tiles.castle;
-        else if (ch === 'x') img = tiles.gate;
+        else if (ch === 'c') img = tiles.grass;  // castle picture is drawn on top
+        else if (ch === 'x') img = tiles.path;
         ctx.drawImage(img, Math.round(x * TILE - cam.x), Math.round(y * TILE - cam.y));
         if (ch === 'w' && shimmer) {
           ctx.fillStyle = 'rgba(160,220,255,0.5)';
@@ -166,19 +176,28 @@ window.Overworld = (function () {
         }
       }
     }
-    // draw castle roof overlay on castle rows
-    for (let y = 1; y <= 4; y++) {
-      for (let x = 12; x <= 21; x++) {
-        const sx = Math.round(x * TILE - cam.x);
-        const sy = Math.round(y * TILE - cam.y);
-        if (sx > -32 && sx < CANVAS_W + 32 && sy > -40 && sy < CANVAS_H + 40) {
-          // slight roof highlight on top row of castle
-          if (y === 1) {
-            ctx.fillStyle = '#d4483c';
-            ctx.fillRect(sx, sy, TILE, 4);
-          }
-        }
-      }
+    drawCastle(ctx);
+  }
+
+  function drawCastle(ctx) {
+    const S = window.Sprites;
+    const K = S.CASTLE;
+    const img = S.cached('castle', () => S.drawCastle());
+    const sx = Math.round(K.col * TILE - state.camera.x);
+    const sy = Math.round(K.row * TILE - state.camera.y);
+    if (sx > CANVAS_W || sy > CANVAS_H || sx + K.w < 0 || sy + K.h < 0) return;
+    // soft shadow on the grass
+    ctx.fillStyle = 'rgba(20,10,40,0.25)';
+    ctx.fillRect(sx + 4, sy + K.h, K.w - 8, 3);
+    ctx.drawImage(img, sx, sy);
+    // flickering torches beside the gate
+    const f = Math.sin(state.time * 13) + Math.sin(state.time * 7.3);
+    for (const tx of [K.gateX - 6, K.gateX + K.gateW + 4]) {
+      const x = sx + tx, y = sy + 60;
+      ctx.fillStyle = '#4e3520'; ctx.fillRect(x, y + 3, 2, 4);
+      ctx.fillStyle = f > 0 ? '#ffb23c' : '#ff8a3c'; ctx.fillRect(x - 1, y, 4, 3);
+      ctx.fillStyle = '#fff2b0'; ctx.fillRect(x, y + (f > 0.8 ? 0 : 1), 2, 2);
+      ctx.fillStyle = 'rgba(255,190,90,0.18)'; ctx.fillRect(x - 4, y - 3, 10, 10);
     }
   }
 
