@@ -418,10 +418,12 @@ window.Game = (function () {
     textShadow(ctx, 'SUPER', CANVAS_W / 2, 46 + bob, 20, '#ffe14d', 'center');
     textShadow(ctx, 'MERLIN RPG', CANVAS_W / 2, 74 + bob, 20, '#8fd3ff', 'center');
     textSmall(ctx, '— Valley of Whiskers —', CANVAS_W / 2, 100 + bob, 6, '#e8d8ff', 'center');
-    // Merlin on the left, Catlord on the right
-    const dog = window.Sprites.dogSprite('#3a3148', '#241d30', '#8fd3ff', '#f3e3c3');
+    // party on the left, Catlord on the right
     const catlord = window.Sprites.cached('catlord', () => window.Sprites.drawCatLord());
-    ctx.drawImage(dog, 6, 156 + Math.round(Math.sin(t * 2.4) * 2), 40, 40);
+    window.GameData.PARTY.forEach((m, i) => {
+      const sprite = window.Sprites.memberSprite(m);
+      ctx.drawImage(sprite, 4 + i * 46, 154 + Math.round(Math.sin(t * 2.4 + i * 0.9) * 2), 40, 40);
+    });
     ctx.drawImage(catlord, 210, 152 + Math.round(Math.sin(t * 2.1 + 1) * 2), 40, 40);
     // press enter
     if (Math.floor(t * 1.6) % 2 === 0) {
@@ -484,16 +486,9 @@ window.Game = (function () {
     ctx.fillStyle = '#2a1f45'; ctx.fillRect(18, 38, 104, 18);
     ctx.strokeStyle = '#4a3a6e'; ctx.lineWidth = 1; ctx.strokeRect(18.5, 38.5, 103, 17);
     textSmall(ctx, line.speaker, 24, 43, 6, '#ffe14d');
-    // portrait (left inside box)
-    const isMerlin = line.speaker === 'Merlin';
-    const isBiscuit = line.speaker === 'Biscuit';
-    const isWaffles = line.speaker === 'Waffles';
-    const portrait = window.Sprites.dogSprite(
-      isMerlin ? '#3a3148' : (isBiscuit ? '#f0e6d2' : '#b98a5c'),
-      isMerlin ? '#241d30' : (isBiscuit ? '#d9c39a' : '#8a6238'),
-      isMerlin ? '#8fd3ff' : (isBiscuit ? '#6fbf6f' : '#c98fd8'),
-      '#f3e3c3'
-    );
+    // portrait (left inside box) — look the member up by speaker name
+    const member = window.GameData.PARTY.find((m) => m.name === line.speaker) || window.GameData.PARTY[0];
+    const portrait = window.Sprites.memberPortrait(member, 46);
     ctx.fillStyle = '#1a1430'; ctx.fillRect(16, 62, 48, 48);
     ctx.strokeStyle = '#3a2c5a'; ctx.strokeRect(16.5, 62.5, 47, 47);
     ctx.drawImage(portrait, 17, 63, 46, 46);
@@ -529,8 +524,10 @@ window.Game = (function () {
     ctx.scale(pop, pop);
     textShadow(ctx, 'VALLEY SAVED!', 0, -18, 14, '#ffe14d', 'center');
     ctx.restore();
-    const dog = window.Sprites.dogSprite('#3a3148', '#241d30', '#8fd3ff', '#f3e3c3');
-    ctx.drawImage(dog, CANVAS_W / 2 - 20, 108, 40, 40);
+    window.GameData.PARTY.forEach((m, i) => {
+      const sprite = window.Sprites.memberSprite(m);
+      ctx.drawImage(sprite, CANVAS_W / 2 - 66 + i * 46, 104, 40, 40);
+    });
     textSmall(ctx, 'The cats retreat to the old castle.', CANVAS_W / 2, 150, 5, '#e8d8ff', 'center');
     textSmall(ctx, 'Merlin & Co. drive off home!', CANVAS_W / 2, 160, 5, '#e8d8ff', 'center');
     textSmall(ctx, 'coins: ' + state.coins + '   battles won: ' + state.battlesWon, CANVAS_W / 2, 184, 5, '#9d8cc7', 'center');

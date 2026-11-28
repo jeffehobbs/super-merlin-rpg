@@ -1,10 +1,11 @@
 # Super Merlin RPG — Valley of Whiskers
 
-A delightful, colorful SNES-style turn-based RPG about dogs defending their valley
-against the cats and other animals who have taken it over.
+A delightful, colorful SNES-style turn-based RPG about a small band of companions
+defending their valley against the cats and other animals who have taken it over.
 
 **Good guys:** Merlin (a small black-lab/hound mix with big eyes and big floppy ears),
-plus his companion dogs Biscuit and Waffles.
+Millie (a black Belgian Shepherd with a pointy face), and Ruthie (a friendly black cat
+with white spots).
 **Bad guys:** cats and other animals — Tabby Cat, Rogue Black Cat, Whisker Rat,
 Bog Frog, Hooded Owl, Rabid Boar — and the boss, **The Blackfang Catlord**.
 
@@ -26,8 +27,8 @@ It also works by just opening `index.html` directly (`file://`).
 battle. Head to the castle gate (north, up the path at the top of the map) —
 stepping on it starts the boss battle.
 
-**Battle** — turn-based. Your turn: pick an action per dog
-(ATTACK / MAGIC / ITEM / GUARD / RUN). Dogs gain XP and level up after victories.
+**Battle** — turn-based. Your turn: pick an action per party member
+(ATTACK / MAGIC / ITEM / GUARD / RUN). Party members gain XP and level up after victories.
 Defeating the boss ends the game with a "VALLEY SAVED!" ending; losing the
 party shows a game-over screen.
 

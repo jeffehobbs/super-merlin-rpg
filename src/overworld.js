@@ -212,7 +212,8 @@ window.Overworld = (function () {
     ctx.beginPath();
     ctx.ellipse(Math.round(s.player.x - cam.x), Math.round(s.player.y - cam.y - 1), 7, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    const sprite = window.Sprites.dogSprite('#3a3148', '#241d30', '#8fd3ff', '#f3e3c3', s.time % 2.4 > 2.2);
+    const player = window.GameData.PARTY[0];
+    const sprite = window.Sprites.dogSprite(player.body, player.ear, player.iris, player.cream, s.time % 2.4 > 2.2, player.style === 'shepherd');
     ctx.drawImage(sprite, px, py, SPRITE_SIZE, SPRITE_SIZE);
   }
 

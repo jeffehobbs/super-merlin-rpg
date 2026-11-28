@@ -698,8 +698,7 @@ window.Battle = (function () {
   }
 
   function memberSprite(a) {
-    if (a.portrait === 'dog') return window.Sprites.dogSprite(a.body, a.ear, a.iris, a.cream);
-    return window.Sprites.drawCat();
+    return window.Sprites.memberSprite(a);
   }
   function enemySprite(enemy) {
     const p = enemy.kind;
@@ -813,7 +812,7 @@ window.Battle = (function () {
         ctx.fillRect(2, y, 152, rowH - 2);
       }
       // portrait
-      const portrait = window.Sprites.drawDogPortrait({ body: m.body, ear: m.ear, iris: m.iris, cream: m.cream }, 20);
+      const portrait = window.Sprites.memberPortrait(m, 20);
       ctx.drawImage(portrait, 5, y + 1, 20, 20);
       if (!m.alive) {
         ctx.fillStyle = 'rgba(20,16,30,0.65)';

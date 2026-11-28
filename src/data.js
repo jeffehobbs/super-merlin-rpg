@@ -11,18 +11,18 @@ window.GameData = (() => {
       portrait: 'dog',
     },
     {
-      id: 'biscuit', name: 'Biscuit', kind: 'dog',
-      body: '#f0e6d2', ear: '#d9c39a', cream: '#fff8ec', iris: '#6fbf6f',
+      id: 'millie', name: 'Millie', kind: 'dog', style: 'shepherd',
+      body: '#26202e', ear: '#151020', cream: '#e3c89a', iris: '#6fbf6f',
       maxHP: 62, maxMP: 16, atk: 10, mag: 8, spd: 8, def: 2,
       magicName: 'Squeak Snare', magicDesc: 'single hit', magicCost: 4, magicKind: 'single', magicPow: 10,
       portrait: 'dog',
     },
     {
-      id: 'waffles', name: 'Waffles', kind: 'dog',
-      body: '#b98a5c', ear: '#8a6238', cream: '#f3e3c3', iris: '#c98fd8',
+      id: 'ruthie', name: 'Ruthie', kind: 'cat', style: 'spotted',
+      body: '#211d29', ear: '#130f1a', cream: '#f0ead9', iris: '#c98fd8',
       maxHP: 74, maxMP: 18, atk: 12, mag: 9, spd: 6, def: 2,
       magicName: 'Snort Blast', magicDesc: 'single hit', magicCost: 5, magicKind: 'single', magicPow: 11,
-      portrait: 'dog',
+      portrait: 'cat',
     },
   ];
 
@@ -132,9 +132,9 @@ window.GameData = (() => {
   }
 
   const DIALOG_INTRO = [
-    { speaker: 'Merlin', text: "The Valley of Whiskers is under paw!" },
-    { speaker: 'Biscuit', text: "Those cats came down from the castle..." },
-    { speaker: 'Waffles', text: "Good thing we're dogs. Come on, Merlin!" },
+    { speaker: 'Merlin', text: "The Valley of Whiskers is oppressed!" },
+    { speaker: 'Millie', text: "That cat is hiding in the castle..." },
+    { speaker: 'Ruthie', text: "Come on Millie, come on, Merlin!" },
   ];
 
   const INTRO_TITLE = 'SUPER MERLIN RPG';
