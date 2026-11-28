@@ -9,6 +9,24 @@ window.Game = (function () {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
+  // Draw at the display's real resolution (an integer multiple of 256x224) so
+  // text stays sharp; game code keeps working in 256x224 units via the transform.
+  let renderScale = 0;
+  function fitCanvas() {
+    const cssW = canvas.getBoundingClientRect().width || CANVAS_W;
+    const dpr = window.devicePixelRatio || 1;
+    const s = Math.max(1, Math.min(6, Math.ceil((cssW * dpr) / CANVAS_W)));
+    if (s === renderScale) return;
+    renderScale = s;
+    canvas.width = CANVAS_W * s;
+    canvas.height = CANVAS_H * s;
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  }
+  fitCanvas();
+  if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(canvas);
+  window.addEventListener('resize', fitCanvas);
+
   const SAVE_KEY = 'super-merlin-rpg-best';
 
   const state = {
