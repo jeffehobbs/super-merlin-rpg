@@ -357,7 +357,7 @@ window.Game = (function () {
 
   function updateEnding(inp, dt) {
     state.endingT += dt;
-    if (state.endingT > 4.0 || inp.confirm) {
+    if (state.endingT > 12.0 || inp.confirm) {
       state.screen = 'overworld';
       state.bossWarpDone = true;
       window.AudioSys.playMusic('overworld');

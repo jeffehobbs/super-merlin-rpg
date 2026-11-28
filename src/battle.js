@@ -659,7 +659,7 @@ window.Battle = (function () {
       const labelX = Math.max(46, Math.min(pos.x, CANVAS_W - 46));
       const bx = pos.x - bw / 2;
       const by = pos.y - base - 9;
-      text(ctx, enemy.name, labelX, by - 8, 5, '#e8e0ff', 'center');
+      text(ctx, enemy.shortName || enemy.name, labelX, by - 8, 5, '#e8e0ff', 'center');
       ctx.fillStyle = '#1a1428'; ctx.fillRect(bx - 1, by - 1, bw + 2, 7);
       ctx.fillStyle = '#3a2438'; ctx.fillRect(bx, by, bw, 5);
       const ratio = enemy.hp / enemy.maxHP;
